@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Word Dash</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top, #1a1a40, #000);
+    color: white;
+    overflow: hidden;
+  }
+
+  h1 {
+    text-align: center;
+    margin: 10px;
+    letter-spacing: 2px;
+  }
+
+  #game {
+    position: relative;
+    width: 100vw;
+    height: 80vh;
+    border-top: 2px solid #444;
+  }
+
+  .word {
+    position: absolute;
+    font-size: 24px;
+    color: #00f5ff;
+    animation: fall linear forwards;
+    text-shadow: 0 0 10px #00f5ff;
+  }
+
+  @keyframes fall {
+    from { top: -40px; }
+    to { top: 100%; }
+  }
+
+  #inputBox {
+    width: 100%;
+    height: 20vh;
+    font-size: 24px;
+    border: none;
+    outline: none;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  #score {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 18px;
+  }
+
+  #gameOver {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    font-size: 32px;
+  }
+
+  button {
+    padding: 10px 20px;
+    font-size: 18px;
+    margin-top: 15px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>WORD DASH</h1>
+<div id="game">
+  <div id="score">Score: 0</div>
+  <div id="gameOver">
+    <div>GAME OVER</div>
+    <button onclick="location.reload()">Restart</button>
+  </div>
+</div>
+<input id="inputBox" placeholder="type the word and press Enter">
+
+<script>
+const words = [
+  "apple","brave","future","light","dream","power",
+  "silent","magic","focus","speed","learn","create"
+];
+
+const game = document.getElementById("game");
+const input = document.getElementById("inputBox");
+const scoreEl = document.getElementById("score");
+const gameOverScreen = document.getElementById("gameOver");
+
+let score = 0;
+let activeWords = [];
+let speed = 6000;
+let gameOver = false;
+
+function spawnWord() {
+  if (gameOver) return;
+
+  const word = document.createElement("div");
+  word.className = "word";
+  word.textContent = words[Math.floor(Math.random()*words.length)];
+  word.style.left = Math.random() * (window.innerWidth - 100) + "px";
+  word.style.animationDuration = speed + "ms";
+
+  game.appendChild(word);
+  activeWords.push(word);
+
+  setTimeout(() => {
+    if (activeWords.includes(word)) {
+      endGame();
+    }
+  }, speed);
+}
+
+function endGame() {
+  gameOver = true;
+  gameOverScreen.style.display = "flex";
+}
+
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    const typed = input.value.trim();
+    input.value = "";
+
+    for (let i = 0; i < activeWords.length; i++) {
+      if (activeWords[i].textContent === typed) {
+        game.removeChild(activeWords[i]);
+        activeWords.splice(i, 1);
+        score++;
+        scoreEl.textContent = "Score: " + score;
+
+        if (score % 5 === 0 && speed > 2000) {
+          speed -= 500;
+        }
+        return;
+      }
+    }
+  }
+});
+
+setInterval(spawnWord, 2000);
+</script>
+
+</body>
+</html>
